@@ -57,6 +57,8 @@ in {
       #    subtitleedit
       #    signal-desktop
       tremotesf
+      proton-vpn
+      wgcf
       #    mediainfo-gui
       #    amule-gui
       #    mkvtoolnix

@@ -15,7 +15,6 @@ in {
     # hyprland.lua ha precedenza; hyprland.conf resta come fallback
     "hypr/hyprland.lua".source = link "hypr/hyprland.lua";
     "hypr/hyprland.conf".source = link "hypr/hyprland.conf";
-    "hypr/monitors.conf".source = link "hypr/monitors.conf";
     "hypr/workspaces.conf".source = link "hypr/workspaces.conf";
     "waybar/waybar-hypr-proxy.py".source = link "waybar/waybar-hypr-proxy.py";
   };

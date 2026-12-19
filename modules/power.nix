@@ -14,6 +14,7 @@
       config.programs.hyprland.package
       pkgs.util-linux
       pkgs.coreutils
+      pkgs.jq
     ];
     text = ''
       rate="''${1:-auto}"
@@ -29,14 +30,17 @@
         rundir="''${sock%/hypr/*}"
         sig="''${sock#*/hypr/}"
         sig="''${sig%%/*}"
-        # config Lua: "hyprctl keyword" non è supportato, serve eval
-        cmd=(env "XDG_RUNTIME_DIR=$rundir" "HYPRLAND_INSTANCE_SIGNATURE=$sig" \
-          hyprctl eval "hl.monitor({output = \"desc:BOE 0x0974\", mode = \"2560x1440@$rate.0\", position = \"1920x0\", scale = 1.6})")
+        # config Lua: "hyprctl keyword" non è supportato, serve eval.
+        # posizione e scala si leggono dal monitor attivo (la config dei
+        # monitor è locale, scritta da nwg-displays: non va duplicata qui)
+        run=(env "XDG_RUNTIME_DIR=$rundir" "HYPRLAND_INSTANCE_SIGNATURE=$sig")
         if [ "$(id -u)" = 0 ]; then
-          runuser -u "$(stat -c %U "$rundir")" -- "''${cmd[@]}"
-        else
-          "''${cmd[@]}"
+          run=(runuser -u "$(stat -c %U "$rundir")" -- "''${run[@]}")
         fi
+        info=$("''${run[@]}" hyprctl monitors -j | jq -r \
+          '.[] | select(.description | startswith("BOE 0x0974")) | "\(.x)x\(.y) \(.scale)"')
+        [ -n "$info" ] || continue
+        "''${run[@]}" hyprctl eval "hl.monitor({output = \"desc:BOE 0x0974\", mode = \"2560x1440@$rate.0\", position = \"''${info% *}\", scale = ''${info#* }})"
       done
     '';
   };
@@ -153,6 +157,15 @@ in {
 
     # runtime PM per tutti i dispositivi PCIe e powersave wifi
     RUNTIME_PM_ON_BAT = "auto";
+
+    # dGPU in D3cold anche su AC. Con RUNTIME_PM_ON_AC=on (default) TLP
+    # mette a "on" tutto tranne i driver in denylist (nvidia c'è, il resto
+    # no), quindi vanno lasciati in runtime PM a mano:
+    #   01:00.1  funzione audio HDMI della dGPU: finché resta attiva il
+    #            driver nvidia non manda mai la GPU in RTD3 (resta in D0)
+    #   00:01.0  root port a monte: se resta in D0 la GPU arriva solo a
+    #            D3hot, il taglio dell'alimentazione (D3cold) lo fa lui
+    RUNTIME_PM_ENABLE = "00:01.0 01:00.1";
     WIFI_PWR_ON_BAT = "on";
 
     # NON sospendere via USB il controller Bluetooth: l'autosuspend del

@@ -7,22 +7,15 @@
 ---- MONITORS ----
 ------------------
 
--- Convertiti da monitors.conf (generata da nwg-displays).
--- NOTA: nwg-displays scrive ancora monitors.conf in hyprlang: se lo riusi,
--- riporta a mano i valori qui.
-hl.monitor({
-    output   = "desc:BOE 0x0974",
-    mode     = "2560x1440@165.0",
-    position = "1920x0",
-    scale    = 1.6,
-})
-hl.monitor({
-    output   = "desc:Dell Inc. DELL P2418D MY3ND7AN0ZKT",
-    mode     = "1920x1080@60.0",
-    position = "0x0",
-    scale    = 1.0,
-    bitdepth = 10,
-})
+-- Fuori da nix e dal repo: ~/.config/hypr/monitors.lua è scritto da
+-- nwg-displays (file locale per macchina, non versionato).
+local monitors = os.getenv("HOME") .. "/.config/hypr/monitors.lua"
+if io.open(monitors, "r") then
+    dofile(monitors)
+else
+    -- fallback finché nwg-displays non ha generato nulla
+    hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+end
 
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----

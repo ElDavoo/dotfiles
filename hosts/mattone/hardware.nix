@@ -40,8 +40,9 @@
     package = config.boot.kernelPackages.nvidiaPackages.production;
 
     # gpu-unlock: sblocca la 3070 (GA104M) prima che nvidia la prenda, e di
-    # nuovo al resume. Se la dGPU andasse davvero in D3cold lo sblocco si
-    # perderebbe in silenzio, ma su questa macchina il D3cold non funziona.
+    # nuovo al resume. ATTENZIONE: ora la dGPU va davvero in D3cold (vedi
+    # RUNTIME_PM_ENABLE in modules/power.nix) e al taglio dell'alimentazione
+    # lo sblocco si perde in silenzio: non viene rifatto al runtime resume.
     gpuUnlock = {
       enable = true;
       targets = ["0000:01:00.0"];
